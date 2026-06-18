@@ -1,0 +1,95 @@
+version: "3.9"
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+    container_name: bualvo_app
+    restart: unless-stopped
+    ports:
+      - "${PORT:-5000}:5000"
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: mongodb://mongo:27017/bualvo_platform
+    env_file:
+      - .env
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - bualvo_network
+    volumes:
+      - app_logs:/app/logs
+
+  app_dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: build
+    container_name: bualvo_app_dev
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      NODE_ENV: development
+      MONGODB_URI: mongodb://mongo:27017/bualvo_platform
+    env_file:
+      - .env
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - bualvo_network
+    volumes:
+      - ./src:/app/src
+      - app_logs:/app/logs
+    command: ["node", "-r", "dotenv/config", "src/server.js"]
+    profiles:
+      - dev
+
+  mongo:
+    image: mongo:7.0
+    container_name: bualvo_mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: bualvo_platform
+    volumes:
+      - mongo_data:/data/db
+      - ./scripts/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - bualvo_network
+
+  mongo_express:
+    image: mongo-express:latest
+    container_name: bualvo_mongo_express
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_SERVER: mongo
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: password123
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - bualvo_network
+    profiles:
+      - dev
+
+networks:
+  bualvo_network:
+    driver: bridge
+
+volumes:
+  mongo_data:
+  app_logs:

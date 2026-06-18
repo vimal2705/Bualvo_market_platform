@@ -1,0 +1,185 @@
+openapi: 3.0.0
+info:
+  title: Bualvo Market Platform API
+  version: 1.0.0
+  description: |
+    ## Technician Reputation & Discovery Platform
+
+    Complete REST API documentation for the Bualvo Market Platform.
+
+    ### Authentication
+    Use JWT Bearer tokens. Obtain tokens via `/api/v1/auth/otp/verify` or `/api/v1/auth/google`.
+
+    ### Rate Limits
+    | Endpoint Group     | Limit         |
+    |--------------------|---------------|
+    | Global             | 100 req/15min |
+    | Auth endpoints     | 10 req/15min  |
+    | OTP send           | 3 req/10min   |
+    | File uploads       | 50 req/hour   |
+    | Search             | 60 req/min    |
+
+    ### Roles
+    | Role        | Description                        |
+    |-------------|------------------------------------|
+    | `customer`  | Books technicians, leaves reviews  |
+    | `technician`| Offers services, manages profile   |
+    | `admin`     | Manages platform, approves KYC     |
+
+  contact:
+    name: Bualvo API Support
+    email: api@bualvo.com
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local Development
+  - url: https://api.bualvo.com/api/v1
+    description: Production
+
+tags:
+  - name: Authentication
+    description: Phone OTP & Google OAuth login
+  - name: Technician
+    description: Technician profile management
+  - name: Verification
+    description: Identity verification (KYC)
+  - name: Portfolio
+    description: Portfolio media management
+  - name: Location
+    description: Real-time location tracking
+  - name: Reviews
+    description: Review & rating system
+  - name: QR Review
+    description: QR code-based review flow
+  - name: Bookings
+    description: Service booking management
+  - name: Search
+    description: Discover technicians
+  - name: Notifications
+    description: Push notification management
+  - name: Admin
+    description: Admin management APIs
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    PhoneNumber:
+      type: string
+      pattern: '^\+[1-9]\d{7,14}$'
+      example: "+919876543210"
+
+    ObjectId:
+      type: string
+      pattern: '^[0-9a-fA-F]{24}$'
+      example: "60d5ecb74b24a1001c9e7abc"
+
+    Pagination:
+      type: object
+      properties:
+        total: { type: integer }
+        page: { type: integer }
+        limit: { type: integer }
+        totalPages: { type: integer }
+        hasNext: { type: boolean }
+        hasPrev: { type: boolean }
+
+    SuccessResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: true }
+        message: { type: string }
+        data: { type: object }
+
+    ErrorResponse:
+      type: object
+      properties:
+        success: { type: boolean, example: false }
+        message: { type: string }
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              message: { type: string }
+
+    AuthTokens:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          description: JWT access token (valid 15 minutes)
+        refreshToken:
+          type: string
+          description: JWT refresh token (valid 7 days)
+
+    TechnicianProfile:
+      type: object
+      properties:
+        _id: { $ref: '#/components/schemas/ObjectId' }
+        firstName: { type: string }
+        lastName: { type: string }
+        profilePhoto:
+          type: object
+          properties:
+            url: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        experienceYears: { type: integer }
+        serviceCategories:
+          type: array
+          items: { type: string }
+        skills:
+          type: array
+          items: { type: string }
+        city: { type: string }
+        serviceRadius: { type: number }
+        bio: { type: string }
+        verificationStatus:
+          type: string
+          enum: [pending, submitted, approved, rejected, suspended]
+        trustScore: { type: number }
+        averageRating: { type: number }
+        totalReviews: { type: integer }
+        isAvailable: { type: boolean }
+        isOnline: { type: boolean }
+
+    Review:
+      type: object
+      properties:
+        _id: { $ref: '#/components/schemas/ObjectId' }
+        technicianId: { $ref: '#/components/schemas/ObjectId' }
+        customerId: { $ref: '#/components/schemas/ObjectId' }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string }
+        tags:
+          type: array
+          items:
+            type: string
+            enum: [On Time, Professional, Honest Pricing, Clean Work, Good Communication]
+        isVerified: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    Booking:
+      type: object
+      properties:
+        _id: { $ref: '#/components/schemas/ObjectId' }
+        bookingNumber: { type: string }
+        technicianId: { $ref: '#/components/schemas/ObjectId' }
+        customerId: { $ref: '#/components/schemas/ObjectId' }
+        issueDescription: { type: string }
+        status:
+          type: string
+          enum: [pending, accepted, rejected, in_progress, completed, cancelled]
+        preferredDate: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+
+security:
+  - BearerAuth: []

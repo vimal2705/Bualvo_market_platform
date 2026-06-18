@@ -1,0 +1,89 @@
+# ─── Dependencies ────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+package-lock.json
+yarn.lock
+
+# ─── Environment Variables ────────────────────────────────────────
+.env
+.env.local
+.env.development
+.env.staging
+.env.production
+.env.test
+!.env.example
+
+# ─── Logs ────────────────────────────────────────────────────────
+logs/
+*.log
+*.log.*
+
+# ─── Build & Compiled Output ─────────────────────────────────────
+dist/
+build/
+out/
+
+# ─── Test & Coverage ─────────────────────────────────────────────
+coverage/
+.nyc_output/
+test-results/
+jest.config.js.bak
+
+# ─── OS Files ────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ─── IDE & Editor ────────────────────────────────────────────────
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swp
+*.swo
+.project
+.classpath
+.settings/
+
+# ─── Docker ──────────────────────────────────────────────────────
+.docker/
+docker-compose.override.yml
+
+# ─── Uploads & Media (local dev only) ────────────────────────────
+uploads/
+public/uploads/
+tmp/
+temp/
+
+# ─── Firebase ────────────────────────────────────────────────────
+firebase-service-account.json
+*-firebase-adminsdk-*.json
+google-services.json
+GoogleService-Info.plist
+
+# ─── SSL / Certificates ──────────────────────────────────────────
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# ─── Misc ────────────────────────────────────────────────────────
+.cache/
+.parcel-cache/
+.turbo/
+.eslintcache
+*.tgz
+*.tar.gz
+.npmrc
